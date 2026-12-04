@@ -28,6 +28,11 @@ export default {
           icon: 'pi pi-wallet',
           route: '/payments',
         },
+        {
+          label: 'Начисления',
+          icon: 'pi pi-calculator',
+          route: '/charges',
+        },
       ],
     }
   },

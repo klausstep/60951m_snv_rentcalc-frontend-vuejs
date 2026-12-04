@@ -1,10 +1,12 @@
 <script>
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
+import Button from 'primevue/button'
+import Image from 'primevue/image'
 import { useDataStore } from '@/stores/dataStore'
 
 export default {
-  components: { DataTable, Column },
+  components: { DataTable, Column, Button, Image },
 
   data() {
     return {
@@ -67,6 +69,28 @@ export default {
       <Column field="area" header="Площадь, м²" />
       <Column field="residents" header="Жильцов" />
       <Column field="house.name" header="Дом" />
+      <Column header="Фото">
+        <template #body="slotProps">
+          <span v-if="slotProps.data.picture_url" class="flat-thumb">
+            <Image :src="slotProps.data.picture_url" alt="Фото квартиры" width="60" preview />
+          </span>
+          <span v-else class="text-muted">нет фото</span>
+        </template>
+      </Column>
+      
+      <template #footer>
+        <RouterLink to="/createFlat">
+          <Button label="Добавить квартиру" icon="pi pi-plus" />
+        </RouterLink>
+      </template>
     </DataTable>
   </div>
 </template>
+
+<style scoped>
+.flat-thumb :deep(img) {
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+</style>

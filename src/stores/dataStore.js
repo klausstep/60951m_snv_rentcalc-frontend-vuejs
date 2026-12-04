@@ -9,7 +9,11 @@ export const useDataStore = defineStore('data', {
     flats_total: 0,
     payments: [],
     payments_total: 0,
+    charges: [],
+    flatPayments: [],
     loading: false,
+    errorCode: '',
+    errorMessage: '',
   }),
 
   actions: {
@@ -72,5 +76,63 @@ export const useDataStore = defineStore('data', {
         console.error('Ошибка получения количества платежей:', error)
       }
     },
+    async get_charges(flatId, dateFrom, dateTo) {
+        this.loading = true
+        try {
+            const response = await axios.get(`${API_URL}/flats/${flatId}/charges`, {
+            params: { date_from: dateFrom, date_to: dateTo },
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`,
+            },
+            })
+            this.charges = response.data
+        } catch (error) {
+            console.error('Ошибка загрузки начислений:', error)
+        } finally {
+            this.loading = false
+        }
+    },
+    async get_flat_payments(flatId, dateFrom, dateTo) {
+        try {
+            const response = await axios.get(`${API_URL}/flats/${flatId}/payments`, {
+            params: { date_from: dateFrom, date_to: dateTo },
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`,
+            },
+            })
+            this.flatPayments = response.data
+        } catch (error) {
+            console.error('Ошибка загрузки платежей квартиры:', error)
+        }
+        },
+    async create_flat(formData) {
+        this.errorCode = ''
+        this.errorMessage = ''
+        try {
+            const response = await axios.post(`${API_URL}/flats`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+                Accept: 'application/json',
+                Authorization: `Bearer ${localStorage.getItem('token')}`,
+            },
+            })
+            this.errorCode = response.data.code
+            this.errorMessage = response.data.message
+        } catch (error) {
+            if (error.response) {
+            this.errorCode = 11
+            this.errorMessage = error.response.data.message
+            console.log(error)
+            } else if (error.request) {
+            this.errorCode = 12
+            this.errorMessage = error.message
+            console.log(error)
+            } else {
+            this.errorCode = 13
+            console.log(error)
+            }
+        }
+        },    
   },
+    
 })
