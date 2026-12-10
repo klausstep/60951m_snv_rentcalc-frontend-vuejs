@@ -25,7 +25,7 @@ const router = createRouter({
       component: Charges 
     },
     {
-      path: '/createFlat',
+      path: '/createFlat/:id?',
       component: CreateFlat,
     },
   ],

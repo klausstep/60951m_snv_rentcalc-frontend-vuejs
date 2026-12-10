@@ -14,14 +14,15 @@ export const useDataStore = defineStore('data', {
     loading: false,
     errorCode: '',
     errorMessage: '',
+    flat: null,
   }),
 
   actions: {
-    async get_flats(page = 0, perpage = 5) {
+    async get_flats(page = 0, perpage = 5, search = '') {
       this.loading = true
       try {
         const response = await axios.get(`${API_URL}/flats`, {
-          params: { page, perpage },
+          params: { page, perpage, search },
           headers: {
             Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
@@ -34,9 +35,10 @@ export const useDataStore = defineStore('data', {
       }
     },
 
-    async get_flats_total() {
+    async get_flats_total(search = '') {
       try {
         const response = await axios.get(`${API_URL}/flats_total`, {
+          params: { search },
           headers: {
             Authorization: `Bearer ${localStorage.getItem('token')}`,
           },
@@ -44,6 +46,77 @@ export const useDataStore = defineStore('data', {
         this.flats_total = response.data.total
       } catch (error) {
         console.error('Ошибка получения количества квартир:', error)
+      }
+    },
+
+    async get_flat(id) {
+      try {
+        const response = await axios.get(`${API_URL}/flats/${id}`, {
+          headers: {
+            Accept: 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
+          },
+        })
+        this.flat = response.data
+      } catch (error) {
+        console.error('Ошибка загрузки квартиры:', error)
+      }
+    },
+
+    async update_flat(formData, id) {
+      this.errorCode = ''
+      this.errorMessage = ''
+      try {
+        const response = await axios.post(`${API_URL}/flats/${id}`, formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+            Accept: 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
+          },
+        })
+        this.errorCode = response.data.code
+        this.errorMessage = response.data.message
+      } catch (error) {
+        if (error.response) {
+          this.errorCode = 11
+          this.errorMessage = error.response.data.message
+          console.log(error)
+        } else if (error.request) {
+          this.errorCode = 12
+          this.errorMessage = error.message
+          console.log(error)
+        } else {
+          this.errorCode = 13
+          console.log(error)
+        }
+      }
+    },
+
+    async delete_flat(id) {
+      this.errorCode = ''
+      this.errorMessage = ''
+      try {
+        const response = await axios.delete(`${API_URL}/flats/${id}`, {
+          headers: {
+            Accept: 'application/json',
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
+          },
+        })
+        this.errorCode = response.data.code
+        this.errorMessage = response.data.error || response.data.message || ''
+      } catch (error) {
+        if (error.response) {
+          this.errorCode = 11
+          this.errorMessage = error.response.data.message
+          console.log(error)
+        } else if (error.request) {
+          this.errorCode = 12
+          this.errorMessage = error.message
+          console.log(error)
+        } else {
+          this.errorCode = 13
+          console.log(error)
+        }
       }
     },
 
